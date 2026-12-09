@@ -494,3 +494,23 @@ apiGet();setInterval(apiGet,1000);
 </script>
 </body>
 </html>
+<style>
+/* Escalera visual real: peldaños alineados en diagonal y contrahuella visible */
+.board{padding:30px 26px 34px}
+.stairs{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:9px;padding:14px 0 24px;height:100%;min-height:570px}
+.stairs .step{flex:0 0 auto;width:62%!important;margin-left:0!important;min-height:88px;border-radius:9px 18px 9px 9px!important;border:3px solid #fff!important;position:relative;overflow:visible;box-shadow:0 8px 0 #17324e35,0 13px 18px #17324e20!important;backdrop-filter:blur(2px)}
+.stairs .step:nth-child(1){width:62%!important;margin-left:0!important}
+.stairs .step:nth-child(2){width:62%!important;margin-left:9%!important}
+.stairs .step:nth-child(3){width:62%!important;margin-left:18%!important}
+.stairs .step:nth-child(4){width:62%!important;margin-left:27%!important}
+.stairs .step:nth-child(5){width:62%!important;margin-left:36%!important}
+.stairs .step::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-13px;height:13px;background:linear-gradient(90deg,#17324e55,#17324e20);clip-path:polygon(0 0,100% 0,97% 100%,3% 100%);border-radius:0 0 5px 5px;pointer-events:none}
+.stairs .step:nth-child(1){background:linear-gradient(110deg,#c9e6ffed,#e8f4ffdf)!important}
+.stairs .step:nth-child(2){background:linear-gradient(110deg,#c9f0d9ed,#e6f8e9df)!important}
+.stairs .step:nth-child(3){background:linear-gradient(110deg,#ffedc7ed,#fff7e5df)!important}
+.stairs .step:nth-child(4){background:linear-gradient(110deg,#d8e5ffed,#edf2ffdf)!important}
+.stairs .step:nth-child(5){background:linear-gradient(110deg,#ffe7a6f2,#fff4d4e8)!important}
+.stairs .step.has-player{transform:translateX(7px) scale(1.015);outline:4px solid #ffd45a;outline-offset:2px;z-index:3}
+@media(max-width:850px){.board{padding:18px}.stairs{min-height:450px;gap:8px}.stairs .step{min-height:70px}.stairs .step:nth-child(1){width:64%!important;margin-left:0!important}.stairs .step:nth-child(2){width:64%!important;margin-left:7%!important}.stairs .step:nth-child(3){width:64%!important;margin-left:14%!important}.stairs .step:nth-child(4){width:64%!important;margin-left:21%!important}.stairs .step:nth-child(5){width:64%!important;margin-left:28%!important}}
+@media(max-width:600px){.stairs{min-height:390px}.stairs .step{min-height:62px;padding:8px}.stairs .step:nth-child(1){width:68%!important}.stairs .step:nth-child(2){width:68%!important;margin-left:6%!important}.stairs .step:nth-child(3){width:68%!important;margin-left:12%!important}.stairs .step:nth-child(4){width:68%!important;margin-left:18%!important}.stairs .step:nth-child(5){width:68%!important;margin-left:24%!important}.stairs .step .stepname{font-size:12px}}
+</style>
