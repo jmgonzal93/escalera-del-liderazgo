@@ -1,12 +1,13 @@
 from flask import Flask, jsonify, request, send_from_directory
 from server import QUESTIONS
-import os, random, uuid
+import os, random, uuid, copy
 
 app = Flask(__name__, static_folder=None)
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTROL_PIN = os.environ.get('CONTROL_PIN', '').strip()
 LEVELS = ['Colaborador', 'Jefe', 'Gerentes', 'Director', 'CEO']
-STATE = {'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None}
+STATE = {'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False}
+UNDO_STATE = None
 
 def snapshot():
     # Keep the expected/incorrect guidance in the API state for the tablet only.
@@ -16,7 +17,11 @@ def selected_team():
     return next((t for t in STATE['teams'] if t['id'] == STATE['selected']), None)
 
 def act(action, data):
-    global QUESTIONS
+    global QUESTIONS, UNDO_STATE
+    if action == 'setAudio':
+        STATE['audioVolume'] = max(0, min(100, int(data.get('volume', 80))))
+        STATE['audioMuted'] = bool(data.get('muted', STATE['audioMuted']))
+        return 'Controles de sonido actualizados.'
     if action == 'updateQuestionBank':
         incoming = data.get('questions', [])
         if not isinstance(incoming, list) or len(incoming) > 500:
@@ -49,6 +54,7 @@ def act(action, data):
         if any(t['id'] == data.get('id') for t in STATE['teams']): STATE['selected'] = data['id']
         return 'Participante seleccionado.'
     if action == 'draw':
+        if STATE['current']: return 'Primero resolvé o pasá la pregunta actual.'
         t = selected_team()
         if not t: return 'Primero agregá y elegí un participante.'
         if t['level'] >= 4: return 'Este participante ya llegó a la cima.'
@@ -82,6 +88,7 @@ def act(action, data):
             return 'La pregunta corresponde a otro participante. Seleccioná a quien está jugando.'
         if current.get('selectedChoice') not in ('A', 'B'):
             return 'Primero registrá si eligió A o B.'
+        UNDO_STATE = copy.deepcopy({k: STATE[k] for k in ('teams','selected','current','used','lastResult')})
         is_correct = bool(data.get('correct'))
         if is_correct:
             t['level'] = min(4, t['level'] + 1)
@@ -96,9 +103,19 @@ def act(action, data):
                                'level': current.get('level', t['level']), 'q': current.get('q', ''),
                                'good': current.get('good', ''), 'bad': current.get('bad', '')}
         STATE['current'] = None
+        STATE['canUndo'] = True
         return msg
+    if action == 'skipQuestion':
+        if not STATE['current']: return 'No hay una pregunta activa para pasar.'
+        STATE['current'] = None
+        return 'Pregunta descartada. Podés sacar otra.'
+    if action == 'undo':
+        if not UNDO_STATE: return 'No hay ningún resultado para deshacer.'
+        STATE.update(copy.deepcopy(UNDO_STATE)); STATE['canUndo'] = False; UNDO_STATE = None
+        return 'Último resultado deshecho. Se restauró el nivel y la pregunta.'
     if action == 'reset':
-        STATE.update({'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None})
+        UNDO_STATE = None
+        STATE.update({'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False})
         return 'Partida reiniciada.'
     return 'Acción no reconocida.'
 
