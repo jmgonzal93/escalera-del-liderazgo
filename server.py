@@ -2,11 +2,12 @@
 # La Escalera del Liderazgo — servidor local para computadora + tablet
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
-import json, os, socket, random, uuid
+import json, os, socket, random, uuid, copy
 
 ROOT=os.path.dirname(os.path.abspath(__file__))
 LEVELS=["Colaborador","Jefe","Gerentes","Director","CEO"]
-STATE={"teams":[],"selected":None,"current":None,"used":[],"lastResult":None}
+STATE={"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False}
+UNDO_STATE=None
 QUESTIONS=[
 # 20 preguntas: 4 por nivel, coherentes con las tarjetas impresas.
 {"level":0,"q":"Tango Gestión deja de funcionar en varias computadoras y hay tareas urgentes pendientes. ¿Qué hacés?","good":"Informo a Sistemas qué sucede, identifico los sectores afectados y aviso al equipo cómo continuar mientras se resuelve.","bad":"Reinicio mi computadora varias veces y sigo trabajando sin avisar a nadie."},
@@ -34,7 +35,11 @@ def get_state(): return json.loads(json.dumps(STATE))
 def selected_team():
     return next((t for t in STATE["teams"] if t["id"]==STATE["selected"]),None)
 def act(a,d):
-    global QUESTIONS
+    global QUESTIONS, UNDO_STATE
+    if a=="setAudio":
+        STATE["audioVolume"]=max(0,min(100,int(d.get("volume",80))))
+        STATE["audioMuted"]=bool(d.get("muted",STATE["audioMuted"]))
+        return "Controles de sonido actualizados."
     if a=="updateQuestionBank":
         incoming=d.get("questions",[])
         if not isinstance(incoming,list) or len(incoming)>500:
@@ -64,6 +69,7 @@ def act(a,d):
         if any(t["id"]==d.get("id") for t in STATE["teams"]): STATE["selected"]=d["id"]
         return "Participante seleccionado."
     if a=="draw":
+        if STATE["current"]: return "Primero resolvé o pasá la pregunta actual."
         t=selected_team()
         if not t: return "Primero agregá y elegí un participante."
         if t["level"]>=4: return "Este participante ya llegó a la cima."
@@ -92,6 +98,7 @@ def act(a,d):
         if not current: return "Primero sacá una pregunta."
         if current.get("teamId")!=t["id"]: return "La pregunta corresponde a otro participante. Seleccioná a quien está jugando."
         if current.get("selectedChoice") not in ("A","B"): return "Primero registrá si eligió A o B."
+        UNDO_STATE=copy.deepcopy({k:STATE[k] for k in ("teams","selected","current","used","lastResult")})
         if bool(d.get("correct")):
             t["level"]=min(4,t["level"]+1)
             result_type="winner" if t["level"]>=4 else "correct"
@@ -105,9 +112,19 @@ def act(a,d):
                              "level":current.get("level",t["level"]),"q":current.get("q",""),
                              "good":current.get("good",""),"bad":current.get("bad","")}
         STATE["current"]=None
+        STATE["canUndo"]=True
         return msg
+    if a=="skipQuestion":
+        if not STATE["current"]: return "No hay una pregunta activa para pasar."
+        STATE["current"]=None
+        return "Pregunta descartada. Podés sacar otra."
+    if a=="undo":
+        if not UNDO_STATE: return "No hay ningún resultado para deshacer."
+        STATE.update(copy.deepcopy(UNDO_STATE));STATE["canUndo"]=False;UNDO_STATE=None
+        return "Último resultado deshecho. Se restauró el nivel y la pregunta."
     if a=="reset":
-        STATE.update({"teams":[],"selected":None,"current":None,"used":[],"lastResult":None})
+        UNDO_STATE=None
+        STATE.update({"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False})
         return "Partida reiniciada."
     return "Acción no reconocida."
 class Handler(BaseHTTPRequestHandler):
