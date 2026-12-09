@@ -132,11 +132,21 @@ footer{color:#c2d0e4;padding:16px}
 .controller .start-card h2{font-size:20px}
 .start-status{font-size:13px;color:#d6e5f8;margin:8px 0 12px}
 
+
+/* Identidad institucional Clínica Monte Grande */
+.brand-wrap{display:flex;align-items:center;gap:18px;min-width:0}
+.clinic-logo{width:clamp(112px,13vw,190px);height:62px;object-fit:contain;background:#fff;border-radius:10px;padding:5px 10px;box-shadow:0 3px 14px #0002}
+.brand{font-size:clamp(18px,2.35vw,31px)}
+.board{isolation:isolate}
+.clinic-watermark{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#eaf7ff9c 0%,#eaf7ff9c 48%,#d9edcfb8 100%),url('/clinic-front.webp') center 48%/cover no-repeat;opacity:.34;pointer-events:none}
+.board .sky-deco{z-index:1}
+.stairs{z-index:2}
+@media(max-width:600px){.brand-wrap{gap:9px}.clinic-logo{width:86px;height:48px;padding:4px}.brand{font-size:16px}.sub{font-size:11px}}
 </style>
 </head>
 <body>
 <div class="top">
-  <div><div class="brand">🏔️ LA ESCALERA DEL LIDERAZGO</div><div class="sub">Un desafío para llegar a la cima</div></div>
+  <div class="brand-wrap"><img class="clinic-logo" src="/clinic-logo.webp" alt="Clínica Monte Grande"><div><div class="brand">LA ESCALERA DEL LIDERAZGO</div><div class="sub">Un desafío para llegar a la cima</div></div></div>
   <div class="display-audio-controls" id="displayAudioControls">
     <button class="audio-control" onclick="activateAudio()">🔊 Activar sonidos</button>
     <label class="audio-control">🎵 Cargar música de victoria<input type="file" id="victoryMusicFile" accept="audio/*" onchange="saveVictoryMusic(event)"></label>
@@ -167,6 +177,7 @@ footer{color:#c2d0e4;padding:16px}
     <section class="panel">
       <h2>🚩 El camino a la cima</h2>
       <div class="board">
+        <div class="clinic-watermark" aria-hidden="true"></div>
         <div class="sky-deco">☁️ ☀️</div>
         <div class="stairs" id="stairs"></div>
       </div>
