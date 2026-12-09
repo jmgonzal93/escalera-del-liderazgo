@@ -6,7 +6,7 @@ app = Flask(__name__, static_folder=None)
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTROL_PIN = os.environ.get('CONTROL_PIN', '').strip()
 LEVELS = ['Colaborador', 'Jefe', 'Gerentes', 'Director', 'CEO']
-STATE = {'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False}
+STATE = {'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False, 'gameStarted': False}
 UNDO_STATE = None
 
 def snapshot():
@@ -18,6 +18,9 @@ def selected_team():
 
 def act(action, data):
     global QUESTIONS, UNDO_STATE
+    if action == 'startGame':
+        STATE['gameStarted'] = True
+        return '¡La partida comenzó!'
     if action == 'setAudio':
         STATE['audioVolume'] = max(0, min(100, int(data.get('volume', 80))))
         STATE['audioMuted'] = bool(data.get('muted', STATE['audioMuted']))
@@ -54,6 +57,7 @@ def act(action, data):
         if any(t['id'] == data.get('id') for t in STATE['teams']): STATE['selected'] = data['id']
         return 'Participante seleccionado.'
     if action == 'draw':
+        if not STATE.get('gameStarted', False): return 'Primero avanzá desde la pantalla de reglas para comenzar.'
         if STATE['current']: return 'Primero resolvé o pasá la pregunta actual.'
         t = selected_team()
         if not t: return 'Primero agregá y elegí un participante.'
@@ -115,7 +119,7 @@ def act(action, data):
         return 'Último resultado deshecho. Se restauró el nivel y la pregunta.'
     if action == 'reset':
         UNDO_STATE = None
-        STATE.update({'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False})
+        STATE.update({'teams': [], 'selected': None, 'current': None, 'used': [], 'lastResult': None, 'canUndo': False, 'audioVolume': 80, 'audioMuted': False, 'gameStarted': False})
         return 'Partida reiniciada.'
     return 'Acción no reconocida.'
 
