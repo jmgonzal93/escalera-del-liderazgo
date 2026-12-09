@@ -83,6 +83,55 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
  .step:nth-child(5){width:76%;margin-left:24%}
 }
 
+
+/* Rediseño del tablero general: más contraste, lectura a distancia y jerarquía visual */
+body{background:radial-gradient(circle at 15% 0%,#244c78 0,#101c32 48%,#091321 100%)}
+.top{background:#07111feF;padding:18px clamp(14px,3vw,36px);border-bottom:1px solid #ffffff25;box-shadow:0 8px 30px #0003}
+.brand{font-size:clamp(20px,2.8vw,34px);letter-spacing:.025em}.sub{font-size:14px;margin-top:3px}
+main{max-width:1680px;padding:clamp(12px,2vw,26px);gap:22px;grid-template-columns:minmax(0,1.5fr) minmax(320px,.8fr)}
+.panel{background:linear-gradient(145deg,#ffffff16,#ffffff08);border:1px solid #ffffff26;border-radius:26px;padding:clamp(14px,1.7vw,24px);box-shadow:0 18px 50px #0003;backdrop-filter:blur(8px)}
+.panel h2{font-size:clamp(17px,1.5vw,22px);letter-spacing:.01em;margin-bottom:16px}
+.board{min-height:660px;border:5px solid #ffffffb8;border-radius:26px;padding:26px;background:radial-gradient(ellipse at 70% 0%,#ffffffa8 0,transparent 35%),linear-gradient(180deg,#7fc6f0 0%,#d9f1ff 45%,#b7dfad 46%,#7ebd79 100%);box-shadow:inset 0 0 35px #28527330,0 14px 32px #0003}
+.board:after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(0deg,#397b4b55,transparent);pointer-events:none}
+.sky-deco{font-size:clamp(38px,5vw,66px);filter:drop-shadow(0 5px 4px #fff8)}
+.stairs{justify-content:flex-end;gap:12px;padding:10px 0 18px}
+.step{min-height:88px;border:3px solid #ffffffd9!important;border-radius:18px;padding:12px 16px;box-shadow:0 7px 0 #1834512b,0 12px 20px #18345120;backdrop-filter:blur(3px)}
+.step:nth-child(1){width:58%;margin-left:0}.step:nth-child(2){width:66%;margin-left:8%}.step:nth-child(3){width:74%;margin-left:16%}.step:nth-child(4){width:80%;margin-left:20%}.step:nth-child(5){width:84%;margin-left:16%}
+.step .level{font-size:12px;padding:8px 11px;letter-spacing:.08em;box-shadow:0 2px 5px #0002}.step .stepname{font-size:clamp(15px,1.6vw,21px);text-transform:uppercase;letter-spacing:.025em;text-shadow:0 1px #fff8}
+.step.has-player{transform:translateX(8px) scale(1.015);filter:drop-shadow(0 10px 12px #10233c66);outline:4px solid #fff;outline-offset:2px}
+.token{width:38px;height:38px;font-size:16px;border:3px solid #fff;box-shadow:0 3px 9px #0004}
+.sidebar{gap:18px}.questionbox{min-height:240px;border:1px solid #dce7f4;box-shadow:0 12px 28px #06152a25;padding:22px}
+.qbadge{font-size:12px;padding:7px 12px}.qtext{font-size:clamp(18px,1.8vw,25px);line-height:1.3}
+.choice-display{font-size:clamp(15px,1.35vw,19px);padding:14px;border-radius:15px}
+.teamrow{padding:13px 14px;border:1px solid #ffffff1c;background:#ffffff13;gap:12px}.teamname{font-size:clamp(14px,1.15vw,18px)}.teampos{font-size:13px;font-weight:800;background:#ffffff16;border-radius:999px;padding:6px 10px}
+.teamrow .token{flex:0 0 38px}.teamrow .teamname{flex:1}
+/* Tarjetas de participantes y progreso */
+#teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#teams .teamrow{margin:0;display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center}
+#teams .teamrow .token{grid-row:1 / span 2}#teams .teamrow .teamname{align-self:end}#teams .teamrow .teampos{justify-self:start;align-self:start}
+#teams .teamrow .teampos:after{content:""}
+#teams .teamrow .progress-track{grid-column:2;grid-row:3;height:7px;background:#ffffff25;border-radius:99px;overflow:hidden;width:100%;margin-top:3px}
+#teams .teamrow .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#79d9b1,#ffda70);box-shadow:0 0 9px #fff5}
+#teams .teamrow.active-player{border-color:#ffd45a;background:#ffffff25;box-shadow:0 0 0 2px #ffd45a35}
+#teams .teamrow .teampos{white-space:nowrap}
+.questionbox:has(.choice-list) .choice-list{gap:10px}
+footer{color:#c2d0e4;padding:16px}
+/* Pantalla de reglas inicial */
+.intro-screen{min-height:calc(100vh - 90px);display:grid;place-items:center;padding:clamp(16px,4vw,48px)}
+.intro-card{width:min(980px,100%);padding:clamp(24px,4vw,54px);border-radius:32px;background:linear-gradient(145deg,#fff,#eaf3ff);color:#142943;box-shadow:0 30px 90px #0006;border:1px solid #ffffffaa;text-align:center}
+.intro-kicker{font-weight:900;color:#35689d;letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.intro-title{font-size:clamp(32px,5vw,60px);line-height:1.03;font-weight:1000;margin:12px 0 8px;color:#142943}
+.intro-lead{font-size:clamp(16px,1.8vw,21px);color:#52677f;margin:0 auto 28px;max-width:720px}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin:22px 0 28px}
+.rule-item{display:flex;gap:12px;align-items:flex-start;background:#f1f6fc;border:1px solid #dce7f4;border-radius:17px;padding:16px;font-size:clamp(14px,1.2vw,17px);font-weight:700;line-height:1.35}
+.rule-number{flex:0 0 32px;height:32px;border-radius:10px;background:#1d4772;color:white;display:grid;place-items:center;font-weight:1000}
+.intro-foot{font-size:13px;color:#6b7d91;margin-top:14px}
+@media(max-width:850px){main{grid-template-columns:1fr}.board{min-height:520px}.rules-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.rules-grid{grid-template-columns:1fr}.intro-screen{min-height:calc(100vh - 70px)}#teams{grid-template-columns:1fr}.step{min-height:68px;padding:9px}.board{min-height:450px}}
+.controller .start-card{border:2px solid #ffd45a;background:linear-gradient(135deg,#ffffff19,#ffffff0b)}
+.controller .start-card h2{font-size:20px}
+.start-status{font-size:13px;color:#d6e5f8;margin:8px 0 12px}
+
 </style>
 </head>
 <body>
@@ -96,23 +145,41 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
   <div class="pill" id="connection">Conectando…</div>
 </div>
 <div id="displayView">
-<main>
-  <section class="panel">
-    <h2>🚩 El camino a la cima</h2>
-    <div class="board">
-      <div class="sky-deco">☁️ ☀️</div>
-      <div class="stairs" id="stairs"></div>
+  <section class="intro-screen" id="introScreen">
+    <div class="intro-card">
+      <div class="intro-kicker">Clínica Monte Grande presenta</div>
+      <div style="font-size:clamp(44px,7vw,76px);line-height:1">🏔️</div>
+      <h1 class="intro-title">LA ESCALERA<br>DEL LIDERAZGO</h1>
+      <p class="intro-lead">Un desafío para avanzar, tomar decisiones y llegar a la cima.</p>
+      <div class="rules-grid">
+        <div class="rule-item"><span class="rule-number">1</span><span>Hay hasta 4 participantes y 5 niveles para alcanzar: de Colaborador a CEO.</span></div>
+        <div class="rule-item"><span class="rule-number">2</span><span>En cada turno, el conductor saca una pregunta del nivel del participante.</span></div>
+        <div class="rule-item"><span class="rule-number">3</span><span>El participante elige A o B. El conductor confirma si la respuesta es correcta.</span></div>
+        <div class="rule-item"><span class="rule-number">4</span><span>Si acierta, sube un nivel. Si no, permanece donde está.</span></div>
+        <div class="rule-item"><span class="rule-number">5</span><span>Gana quien llegue primero al nivel CEO.</span></div>
+        <div class="rule-item"><span class="rule-number">★</span><span>¡Escuchen, piensen en equipo y disfruten el desafío!</span></div>
+      </div>
+      <div style="font-size:18px;font-weight:900;color:#1b4773">¿Listos para empezar?</div>
+      <div class="intro-foot">Cuando terminen de leer las reglas, el controlador puede presionar «Avanzar».</div>
     </div>
   </section>
-  <section class="sidebar">
-    <div class="panel">
-      <h2>🎯 Desafío actual</h2>
-      <div class="questionbox" id="questionbox"><div class="qbadge">¡A jugar!</div><div class="qtext">Esperando que el control saque una tarjeta…</div></div>
-    </div>
-    <div class="panel"><h2>🏆 Participantes</h2><div id="teams"></div></div>
-    <div class="panel" id="victory" style="display:none"><div class="winner">🏆 ¡Llegaron a la cima!</div><p id="winnertext" style="text-align:center"></p></div>
-  </section>
-</main>
+  <main id="gameMain" style="display:none">
+    <section class="panel">
+      <h2>🚩 El camino a la cima</h2>
+      <div class="board">
+        <div class="sky-deco">☁️ ☀️</div>
+        <div class="stairs" id="stairs"></div>
+      </div>
+    </section>
+    <section class="sidebar">
+      <div class="panel">
+        <h2>🎯 Desafío actual</h2>
+        <div class="questionbox" id="questionbox"><div class="qbadge">¡A jugar!</div><div class="qtext">Esperando que el control saque una tarjeta…</div></div>
+      </div>
+      <div class="panel"><h2>🏆 Participantes</h2><div id="teams"></div></div>
+      <div class="panel" id="victory" style="display:none"><div class="winner">🏆 ¡Llegaron a la cima!</div><p id="winnertext" style="text-align:center"></p></div>
+    </section>
+  </main>
 </div>
 <div id="winnerOverlay" class="winner-overlay" role="dialog" aria-live="assertive">
   <div class="confetti"></div>
@@ -129,6 +196,12 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
   <div class="panel">
     <h2>🎮 Control del juego</h2>
     <p class="small">Usá esta pantalla desde la tablet. La computadora muestra el tablero y las preguntas.</p>
+    <div class="control-card start-card" style="margin:14px 0 0">
+      <h2>▶ Inicio de la partida</h2>
+      <p class="small">La pantalla grande muestra las reglas. Cuando todos terminen de leerlas, tocá Avanzar para habilitar el juego.</p>
+      <div class="start-status" id="startStatus">⏳ Esperando que terminen de leer las reglas.</div>
+      <button class="primary" id="startGameButton" style="width:100%;font-size:18px" onclick="startGame()">▶ Avanzar</button>
+    </div>
     <div class="row"><input id="teamInput" placeholder="Nombre del participante"><button class="primary" onclick="addTeam()">＋ Agregar participante</button></div>
     <div id="controllerTeams"></div>
   </div>
@@ -223,7 +296,7 @@ questionBank.splice(0,questionBank.length,...questionBank.map((q,i)=>{
   return {level:Number(q.level),q:String(q.q||"").trim(),good,bad,correct};
 }));
 localStorage.setItem(QUESTION_STORAGE_KEY,JSON.stringify(questionBank));
-let state={teams:[],selected:null,current:null,used:[],lastResult:null};
+let state={teams:[],selected:null,current:null,used:[],lastResult:null,gameStarted:false};
 const isController=new URLSearchParams(location.search).get("mode")==="controller";
 if(isController){document.getElementById("displayView").style.display="none";document.getElementById("controllerView").style.display="block";const ac=document.getElementById("displayAudioControls");if(ac)ac.style.display="none";}else{loadVictoryMusic();}
 let controlPin=isController?sessionStorage.getItem("escaleraControlPin"):null;
@@ -305,10 +378,17 @@ async function apiGet(){try{let r=await fetch("/api/state");if(r.ok){state=await
 async function apiPost(action,data={}){try{let r=await fetch("/api/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...data,pin:controlPin})});let d=await r.json();if(r.status===401){sessionStorage.removeItem("escaleraControlPin");controlPin=prompt(d.message||"PIN incorrecto");if(!controlPin){alert("Ingresá el PIN para usar el control.");return d;}sessionStorage.setItem("escaleraControlPin",controlPin);return apiPost(action,data);}if(d.state)state=d.state;render();return d;}catch(e){alert("No se pudo conectar al juego online. Revisá la conexión a internet y que el sitio esté publicado.");}}
 function closeWinnerOverlay(){const w=state.teams.find(t=>t.level>=4);dismissedWinnerId=w?w.id:null;const o=document.getElementById("winnerOverlay");if(o)o.style.display="none";}
 function render(){
+const started=!!state.gameStarted;
+const intro=document.getElementById("introScreen"),gameMain=document.getElementById("gameMain");
+if(intro)intro.style.display=started?"none":"grid";
+if(gameMain)gameMain.style.display=started?"grid":"none";
+const startBtn=document.getElementById("startGameButton"),startStatus=document.getElementById("startStatus");
+if(startBtn){startBtn.disabled=started;startBtn.textContent=started?"✓ Partida iniciada":"▶ Avanzar";}
+if(startStatus)startStatus.textContent=started?"✓ La partida ya está habilitada en la pantalla grande.":"⏳ Esperando que terminen de leer las reglas.";
 const stairs=document.getElementById("stairs");
 if(stairs){stairs.innerHTML=levels.map((l,i)=>`<div class="step ${state.teams.some(t=>t.id===state.selected&&t.level===i)?"has-player":""}" style="background:${colors[i]}22;border-color:${colors[i]}"><span class="level">NIVEL ${i+1}</span><span class="stepname">${l}</span><div class="tokens">${state.teams.filter(t=>t.level===i).map(t=>`<span class="token" style="background:${colors[t.color%5]}" title="${esc(t.name)}">${esc(t.name.slice(0,1).toUpperCase())}</span>`).join("")}</div></div>`).join("");}
 const teams=document.getElementById("teams");
-if(teams)teams.innerHTML=state.teams.map(t=>`<div class="teamrow"><span class="token" style="background:${colors[t.color%5]}">${esc(t.name.slice(0,1).toUpperCase())}</span><span class="teamname">${esc(t.name)}</span><span class="teampos">${levels[t.level]}</span></div>`).join("")||'<div class="small">Los participantes aparecerán acá cuando los agregues desde la tablet.</div>';
+if(teams)teams.innerHTML=state.teams.map(t=>`<div class="teamrow ${state.selected===t.id?'active-player':''}"><span class="token" style="background:${colors[t.color%5]}">${esc(t.name.slice(0,1).toUpperCase())}</span><span class="teamname">${esc(t.name)}</span><span class="teampos">${levels[t.level]} · ${t.level+1}/5</span><div class="progress-track"><div class="progress-fill" style="width:${(t.level+1)*20}%"></div></div></div>`).join("")||'<div class="small">Los participantes aparecerán acá cuando los agregues desde la tablet.</div>';
 const qbox=document.getElementById("questionbox");
 if(qbox){
   const q=state.current||state.lastResult;
@@ -358,7 +438,7 @@ if(mc)mc.disabled=!selectedChoice;if(mw)mw.disabled=!selectedChoice;
 const winner=state.teams.find(t=>t.level>=4);
 const oldVictory=document.getElementById("victory");if(oldVictory)oldVictory.style.display="none";
 const overlay=document.getElementById("winnerOverlay");
-if(overlay){const showWinner=!!winner&&winner.id!==dismissedWinnerId;overlay.style.display=showWinner?"flex":"none";if(showWinner){const wn=document.getElementById("winnerName");if(wn)wn.textContent=`¡${winner.name} ES EL NUEVO CEO DE LA CLÍNICA!`;}}
+if(overlay){const showWinner=started&&!!winner&&winner.id!==dismissedWinnerId;overlay.style.display=showWinner?"flex":"none";if(showWinner){const wn=document.getElementById("winnerName");if(wn)wn.textContent=`¡${winner.name} ES EL NUEVO CEO DE LA CLÍNICA!`;}}
 if(!isController){
   if(!audioStateInitialized){lastAudioEvent=state.lastResult&&state.lastResult.eventId?state.lastResult.eventId:null;audioStateInitialized=true;}
   else if(state.lastResult&&state.lastResult.eventId&&lastAudioEvent!==state.lastResult.eventId){
@@ -369,6 +449,7 @@ if(!isController){
 renderQuestionAdmin();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function startGame(){const d=await apiPost("startGame");const m=document.getElementById("statusMsg");if(m)m.textContent=d.message||"¡La partida comenzó!";}
 async function addTeam(){let input=document.getElementById("teamInput");let name=input.value.trim();if(!name)return;await apiPost("addTeam",{name});input.value="";}
 async function selectTeam(id){await apiPost("selectTeam",{id});}
 async function drawQuestion(){let d=await apiPost("draw");document.getElementById("statusMsg").textContent=d.message||"Pregunta lista en pantalla.";}
