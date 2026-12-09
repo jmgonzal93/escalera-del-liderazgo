@@ -59,6 +59,9 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
 @keyframes winnerPop{0%{transform:scale(.4) rotate(-4deg);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @keyframes confettiFall{from{background-position:0 -200px,40px -150px,80px -300px,120px -250px}to{background-position:0 900px,40px 850px,80px 1000px,120px 950px}}
 @media(max-width:600px){.winner-card{padding:28px 16px}.answer-pick-row{grid-template-columns:1fr}}
+.step{transition:transform .55s cubic-bezier(.2,1.3,.4,1),filter .3s}.step.has-player{filter:drop-shadow(0 8px 8px #10233c55)}
+.token{transition:all .55s cubic-bezier(.2,1.3,.4,1);animation:tokenIn .35s ease-out}@keyframes tokenIn{from{transform:scale(.3);opacity:.2}to{transform:scale(1);opacity:1}}
+#volumeControl{accent-color:#ffcf4a;padding:0}#activePlayerStatus{background:#ffffff12;border-radius:10px;padding:10px}
 
 .answer-pick.selected-choice{outline:5px solid #172b4d;outline-offset:2px;box-shadow:0 0 0 9px #f6c44599;background:#ffe28a!important;color:#172b4d!important;border:3px solid #172b4d;font-weight:1000;transform:scale(1.025)}.answer-pick-row .correct,.answer-pick-row .wrong{font-size:clamp(14px,2vw,18px);min-height:62px}.winner-toast{color:#a36a00;letter-spacing:.02em}
 /* Corrección de ancho de escalones: ningún nivel se sale del tablero */
@@ -131,6 +134,7 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
   </div>
   <div class="control-card">
     <h2>1. Elegí el participante</h2><div id="teamSelect" class="row"></div>
+    <div id="activePlayerStatus" class="small" style="margin-top:10px">Sin participante seleccionado.</div>
   </div>
   <div class="control-card">
     <h2>2. Sacá una pregunta</h2>
@@ -145,6 +149,10 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
       <button class="answer-pick" id="pickB" onclick="chooseAnswer('B')" disabled>Eligió B</button>
     </div>
     <p class="small" id="statusMsg">Elegí un participante y sacá una pregunta para comenzar.</p>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary" id="skipQuestion" onclick="skipQuestion()" disabled>⏭ Pasar pregunta</button>
+      <button class="secondary" id="undoAction" onclick="undoAction()" disabled>↶ Deshacer último resultado</button>
+    </div>
   </div>
   <div class="control-card">
     <h2>4. Evaluá la respuesta</h2>
@@ -153,6 +161,13 @@ footer{text-align:center;color:#a9bbd4;font-size:11px;padding:12px}
       <button class="correct" id="markCorrect" onclick="answerOutcome(true)" disabled>✓ Respuesta correcta</button>
       <button class="wrong" id="markWrong" onclick="answerOutcome(false)" disabled>✕ Respuesta incorrecta</button>
     </div>
+  </div>
+  <div class="control-card" id="controllerAudioCard">
+    <h2>🔊 Sonido de la pantalla grande</h2>
+    <div class="row"><button class="primary" onclick="requestDisplayAudio()">Activar / probar sonido</button><button class="secondary" onclick="toggleMute()" id="muteButton">Silenciar</button></div>
+    <label class="small" for="volumeControl">Volumen: <strong id="volumeValue">80%</strong></label>
+    <input id="volumeControl" type="range" min="0" max="100" value="80" oninput="setMasterVolume(this.value)">
+    <p class="small">El volumen se sincroniza con la computadora que proyecta. Para habilitar el audio, activá una vez los sonidos desde esa computadora.</p>
   </div>
   <div class="control-card">
     <h2>📝 Administrar preguntas por nivel</h2>
@@ -215,6 +230,8 @@ let controlPin=isController?sessionStorage.getItem("escaleraControlPin"):null;
 if(isController&&!controlPin){controlPin=prompt("Ingresá el PIN de control que configuraste al publicar el juego:");if(controlPin)sessionStorage.setItem("escaleraControlPin",controlPin);}
 
 let audioContext=null,lastAudioEvent=null,audioStateInitialized=false,customVictoryAudio=null,customVictoryObjectUrl=null,dismissedWinnerId=null;
+let masterVolume=.8;
+let audioMuted=false;
 async function activateAudio(){
   try{
     audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
@@ -225,11 +242,14 @@ async function activateAudio(){
     const s=document.getElementById("audioStatus");if(s)s.textContent="Audio no disponible en este navegador";
   }
 }
+async function setMasterVolume(value){masterVolume=Math.max(0,Math.min(1,Number(value)/100));const label=document.getElementById("volumeValue");if(label)label.textContent=Math.round(masterVolume*100)+"%";if(isController)await apiPost("setAudio",{volume:Math.round(masterVolume*100),muted:audioMuted});}
+async function toggleMute(){audioMuted=!audioMuted;const b=document.getElementById("muteButton");if(b)b.textContent=audioMuted?"Activar sonido":"Silenciar";if(isController)await apiPost("setAudio",{volume:Math.round(masterVolume*100),muted:audioMuted});}
+function requestDisplayAudio(){alert("Para activar el audio, hacé clic en «Activar sonidos» en la computadora conectada al proyector. El navegador no permite que la tablet active el audio de otro dispositivo.");}
 function playTone(freq,delay,duration,wave="sine",volume=.12){
   if(!audioContext)return;
   const now=audioContext.currentTime+delay,osc=audioContext.createOscillator(),gain=audioContext.createGain();
   osc.type=wave;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(volume,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*masterVolume*(audioMuted?0:1)),now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.03);
 }
 function playResultSound(type){
@@ -286,7 +306,7 @@ async function apiPost(action,data={}){try{let r=await fetch("/api/action",{meth
 function closeWinnerOverlay(){const w=state.teams.find(t=>t.level>=4);dismissedWinnerId=w?w.id:null;const o=document.getElementById("winnerOverlay");if(o)o.style.display="none";}
 function render(){
 const stairs=document.getElementById("stairs");
-if(stairs){stairs.innerHTML=levels.map((l,i)=>`<div class="step" style="background:${colors[i]}22;border-color:${colors[i]}"><span class="level">NIVEL ${i+1}</span><span class="stepname">${l}</span><div class="tokens">${state.teams.filter(t=>t.level===i).map(t=>`<span class="token" style="background:${colors[t.color%5]}" title="${esc(t.name)}">${esc(t.name.slice(0,1).toUpperCase())}</span>`).join("")}</div></div>`).join("");}
+if(stairs){stairs.innerHTML=levels.map((l,i)=>`<div class="step ${state.teams.some(t=>t.id===state.selected&&t.level===i)?"has-player":""}" style="background:${colors[i]}22;border-color:${colors[i]}"><span class="level">NIVEL ${i+1}</span><span class="stepname">${l}</span><div class="tokens">${state.teams.filter(t=>t.level===i).map(t=>`<span class="token" style="background:${colors[t.color%5]}" title="${esc(t.name)}">${esc(t.name.slice(0,1).toUpperCase())}</span>`).join("")}</div></div>`).join("");}
 const teams=document.getElementById("teams");
 if(teams)teams.innerHTML=state.teams.map(t=>`<div class="teamrow"><span class="token" style="background:${colors[t.color%5]}">${esc(t.name.slice(0,1).toUpperCase())}</span><span class="teamname">${esc(t.name)}</span><span class="teampos">${levels[t.level]}</span></div>`).join("")||'<div class="small">Los participantes aparecerán acá cuando los agregues desde la tablet.</div>';
 const qbox=document.getElementById("questionbox");
@@ -307,6 +327,15 @@ if(cq){
 }
 const ct=document.getElementById("controllerTeams");
 if(ct)ct.innerHTML=state.teams.map(t=>`<div class="teamrow"><span class="teamname">${esc(t.name)}</span><span class="teampos">${levels[t.level]}</span><button class="secondary" onclick="selectTeam('${t.id}')">${state.selected===t.id?"✓ Elegido":"Elegir"}</button></div>`).join("")||'<p class="small">Agregá participantes para empezar.</p>';
+if(Number.isFinite(Number(state.audioVolume)))masterVolume=Number(state.audioVolume)/100;
+audioMuted=!!state.audioMuted;
+const active=state.teams.find(t=>t.id===state.selected);const aps=document.getElementById("activePlayerStatus");
+if(aps)aps.textContent=active?`Participante activo: ${active.name} · Nivel ${active.level+1}: ${levels[active.level]}`:"Sin participante seleccionado.";
+const skip=document.getElementById("skipQuestion");if(skip)skip.disabled=!state.current;
+const undo=document.getElementById("undoAction");if(undo)undo.disabled=!state.canUndo;
+const vol=document.getElementById("volumeControl");if(vol&&document.activeElement!==vol)vol.value=Math.round(masterVolume*100);
+const vv=document.getElementById("volumeValue");if(vv)vv.textContent=Math.round(masterVolume*100)+"%";
+const mb=document.getElementById("muteButton");if(mb)mb.textContent=audioMuted?"Activar sonido":"Silenciar";
 const ts=document.getElementById("teamSelect");
 if(ts)ts.innerHTML=state.teams.map(t=>`<button class="${state.selected===t.id?'primary':'secondary'}" onclick="selectTeam('${t.id}')">${esc(t.name)}</button>`).join("");
 const activeQuestion=!!state.current;
@@ -351,10 +380,9 @@ async function chooseAnswer(choice){
   }
   document.getElementById("statusMsg").textContent=d.message||"Opción registrada.";
 }
-async function answerOutcome(correct){
-  let d=await apiPost("answer",{correct});
-  document.getElementById("statusMsg").textContent=d.message||"Resultado registrado.";
-}
+async function answerOutcome(correct){let d=await apiPost("answer",{correct});document.getElementById("statusMsg").textContent=d.message||"Resultado registrado.";}
+async function skipQuestion(){if(!state.current)return;if(!confirm("¿Pasar esta pregunta sin evaluar la respuesta?"))return;const d=await apiPost("skipQuestion");document.getElementById("statusMsg").textContent=d.message||"Pregunta descartada.";}
+async function undoAction(){if(!state.canUndo)return;if(!confirm("¿Deshacer el último resultado? Se restaurará el nivel anterior y la pregunta."))return;const d=await apiPost("undo");document.getElementById("statusMsg").textContent=d.message||"Último resultado deshecho.";}
 async function resetGame(){if(confirm("¿Reiniciar la partida y volver a empezar?")){dismissedWinnerId=null;await apiPost("reset");}}
 function saveQuestion(){
  const level=Number(document.getElementById("questionLevel").value),q=document.getElementById("questionText").value.trim(),good=document.getElementById("questionGood").value.trim(),bad=document.getElementById("questionBad").value.trim();
@@ -369,6 +397,7 @@ function renderQuestionAdmin(){const list=document.getElementById("questionAdmin
 function exportQuestionBank(){const blob=new Blob([JSON.stringify(questionBank,null,2)],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="preguntas_escalera_liderazgo.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById("questionAdminStatus").textContent="Respaldo descargado. Guardalo por si cambiás de tablet o navegador.";}
 function importQuestionBank(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data)||!data.length||data.length>500)throw new Error("El archivo debe contener entre 1 y 500 preguntas.");const cleaned=data.map((q,i)=>{let good=String(q.good||q.a||"").trim(),bad=String(q.bad||q.b||"").trim();return {level:Number(q.level),q:String(q.q||"").trim(),good,bad};});if(cleaned.some(q=>!Number.isInteger(q.level)||q.level<0||q.level>4||!q.q||!q.good||!q.bad))throw new Error("Hay preguntas incompletas o con un nivel inválido.");if(!confirm("Se reemplazará el banco actual por las "+cleaned.length+" preguntas del archivo. ¿Continuar?"))return;questionBank.splice(0,questionBank.length,...cleaned);localStorage.setItem(QUESTION_STORAGE_KEY,JSON.stringify(questionBank));renderQuestionAdmin();apiPost("updateQuestionBank",{questions:questionBank}).then(d=>document.getElementById("questionAdminStatus").textContent=(d.message||"Banco importado")+" · Guardado en esta tablet.");}catch(e){alert("No se pudo importar: "+e.message);}finally{event.target.value="";}};reader.readAsText(file,"UTF-8");}
 function showDisplay(){location.href="/";}
+if(document.getElementById("volumeControl")){document.getElementById("volumeControl").value=Math.round(masterVolume*100);setMasterVolume(Math.round(masterVolume*100));}
 apiGet();setInterval(apiGet,1000);
 </script>
 </body>
