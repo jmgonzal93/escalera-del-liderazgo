@@ -6,7 +6,7 @@ import json, os, socket, random, uuid, copy, mimetypes
 
 ROOT=os.path.dirname(os.path.abspath(__file__))
 LEVELS=["Colaborador","Jefe","Gerentes","Director","CEO"]
-STATE={"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False}
+STATE={"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False,"gameStarted":False}
 UNDO_STATE=None
 QUESTIONS=[
 # 20 preguntas: 4 por nivel, coherentes con las tarjetas impresas.
@@ -36,6 +36,9 @@ def selected_team():
     return next((t for t in STATE["teams"] if t["id"]==STATE["selected"]),None)
 def act(a,d):
     global QUESTIONS, UNDO_STATE
+    if a=="startGame":
+        STATE["gameStarted"]=True
+        return "¡La partida comenzó!"
     if a=="setAudio":
         STATE["audioVolume"]=max(0,min(100,int(d.get("volume",80))))
         STATE["audioMuted"]=bool(d.get("muted",STATE["audioMuted"]))
@@ -124,7 +127,7 @@ def act(a,d):
         return "Último resultado deshecho. Se restauró el nivel y la pregunta."
     if a=="reset":
         UNDO_STATE=None
-        STATE.update({"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False})
+        STATE.update({"teams":[],"selected":None,"current":None,"used":[],"lastResult":None,"canUndo":False,"audioVolume":80,"audioMuted":False,"gameStarted":False})
         return "Partida reiniciada."
     return "Acción no reconocida."
 class Handler(BaseHTTPRequestHandler):
